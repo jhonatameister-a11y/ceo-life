@@ -1,10 +1,25 @@
 # Maestric Life
 
-Painel pessoal de disciplina: checklists diários, semanais, mensais e anuais de hábitos, metas e tarefas, com gráficos do que foi feito e do que não foi.
+Painel pessoal de disciplina: checklists diários, semanais, mensais e anuais de hábitos, metas e tarefas, com gráficos do que foi feito e do que não foi. Cada pessoa entra com e-mail e senha e vê os mesmos hábitos em todos os aparelhos.
 
-O app inteiro está em `index.html`, sem etapa de build. Para usar, abra o arquivo no navegador ou publique a pasta em qualquer hospedagem de site estático.
+## Estrutura
 
-## Onde os dados ficam
+- `public/index.html`: o app inteiro, sem etapa de build.
+- `api/session.js`: cadastro, login e saída.
+- `api/data.js`: leitura e gravação dos hábitos da conta.
+- `lib/`: banco de dados, senhas, sessões e regras dos pedidos.
 
-- **Aberto no Claude:** no banco de dados do artifact, na conta de quem está logado, em todos os aparelhos.
-- **Aberto como site:** no `localStorage` do navegador (chave `maestric-life-v1`). Os dados não passam de um aparelho para outro e somem se os dados do navegador forem apagados.
+## Publicar na Vercel
+
+O projeto precisa de um banco Postgres com a variável `DATABASE_URL`. O Neon, criado na aba Storage do projeto, já configura essa variável. As tabelas são criadas sozinhas no primeiro acesso.
+
+## Rodar e testar
+
+```bash
+npm install
+export DATABASE_URL=postgres://usuario:senha@localhost:5432/banco
+node test/server.js   # abre em http://localhost:3000
+npm test
+```
+
+Ainda não há recuperação de senha por e-mail.
