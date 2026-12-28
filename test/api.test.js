@@ -49,6 +49,18 @@ test('senha nunca fica em texto e senha curta é recusada', async () => {
   assert.equal((await call('session', { body: { action: 'signup', email: mail(), password: 'curta' } })).status, 400);
 });
 
+test('nome entra no cadastro e pode ser trocado depois', async () => {
+  const a = await signup();
+  assert.equal(a.json.user.name, '');
+  const set = name => call('session', { cookie: a.cookie, body: { action: 'name', name } });
+  assert.equal((await set('  Ana   Maria ')).json.user.name, 'Ana Maria');
+  assert.equal((await call('session', { cookie: a.cookie })).json.user.name, 'Ana Maria');
+  assert.equal((await set('   ')).status, 400);
+  assert.equal((await call('session', { body: { action: 'name', name: 'X' } })).status, 401);
+  const b = await call('session', { body: { action: 'signup', email: mail(), password: 'segredo-123', name: 'Beto' } });
+  assert.equal(b.json.user.name, 'Beto');
+});
+
 test('dados aparecem em outro aparelho e não em outra conta', async () => {
   const a = await signup(), b = await signup();
   const check = (id, on) => ({ type: 'check', id, period: '2026-12-28', on });

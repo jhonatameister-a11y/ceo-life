@@ -133,8 +133,8 @@ function draw(c, w, h, t, cut) {
 }
 
 /* Começa a abertura. open() libera o corte final quando o app estiver pronto; stop() encerra na hora. */
-function play() {
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return { open() {}, stop() {} };
+function play(onReveal = () => {}) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return { open: onReveal, stop() {} };
   const cv = document.createElement('canvas'), c = cv.getContext('2d');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:20;cursor:pointer';
@@ -150,7 +150,7 @@ function play() {
     const dt = Math.min(.05, last ? (now - last) / 1000 : 0);
     last = now; t += dt;
     if (skip) t = Math.max(t, HOLD);
-    if (ready && t >= HOLD) { cut += dt / SPLIT; cv.style.pointerEvents = 'none'; }
+    if (ready && t >= HOLD) { if (!cut) onReveal(); cut += dt / SPLIT; cv.style.pointerEvents = 'none'; }
     if (cut >= 1) return stop();
     draw(c, w, h, t, cut);
     raf = requestAnimationFrame(frame);
