@@ -9,9 +9,10 @@ const routes = { '/api/session': session, '/api/data': data };
 export const server = http.createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   if (!routes[path]) {
-    if (path !== '/') return res.writeHead(404).end();
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.end(await readFile(new URL('../public/index.html', import.meta.url)));
+    const file = { '/': 'index.html', '/intro.js': 'intro.js' }[path];
+    if (!file) return res.writeHead(404).end();
+    res.setHeader('Content-Type', (file.endsWith('.js') ? 'text/javascript' : 'text/html') + '; charset=utf-8');
+    return res.end(await readFile(new URL('../public/' + file, import.meta.url)));
   }
   let raw = '';
   for await (const c of req) raw += c;

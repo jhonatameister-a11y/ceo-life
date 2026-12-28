@@ -5,6 +5,7 @@ Painel pessoal de disciplina: checklists diários, semanais, mensais e anuais de
 ## Estrutura
 
 - `public/index.html`: o app inteiro, sem etapa de build.
+- `public/intro.js`: a animação de abertura, que toca depois do login.
 - `api/session.js`: cadastro, login e saída.
 - `api/data.js`: leitura e gravação dos hábitos da conta.
 - `lib/`: banco de dados, senhas, sessões e regras dos pedidos.

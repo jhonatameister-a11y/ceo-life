@@ -157,6 +157,7 @@ table.mx{border-collapse:collapse;width:100%;min-width:520px}
 </form></div>
 <div class="toast" id="toast"></div>
 
+<script src="/intro.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -206,15 +207,18 @@ document.addEventListener('visibilitychange',refresh);addEventListener('online',
 function adopt(){let j;try{j=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}if(!j||!j.items||items().length)return;const its=Object.values(j.items).filter(i=>i&&i.name);if(!its.length)return;S={items:j.items,logs:j.logs||{}};its.forEach(it=>ops.push({type:'item',id:it.id,data:it}));Object.entries(S.logs).forEach(([period,l])=>Object.keys((l&&l.done)||{}).forEach(id=>{if(S.items[id])ops.push({type:'check',id,period,on:true})}));ver++;keep();try{localStorage.removeItem(LS)}catch(e){}flush();render();toast('Os hábitos deste navegador foram para a sua conta.')}
 
 /* ---------- login ---------- */
-let lmode='login';
+let lmode='login',intro=null;
+const endIntro=()=>{if(intro){intro.stop();intro=null}};
+/* A abertura toca depois do login e uma vez a cada visita de quem já está logado. */
+function startIntro(force){let seen;try{seen=sessionStorage.getItem('maestric-abertura');sessionStorage.setItem('maestric-abertura','1')}catch(e){}if((force||!seen)&&window.maestricIntro)intro=window.maestricIntro.play()}
 const shell=on=>{['#who','#tabs','#bar','#app'].forEach(x=>$(x).hidden=!on);$('#gate').hidden=on};
 function setLogin(m){lmode=m;const n=m==='signup';$('#lT').textContent=$('#lGo').textContent=n?'Criar conta':'Entrar';$('#lP').textContent=n?'Use uma senha com pelo menos 8 caracteres e guarde bem: ainda não há recuperação de senha.':'Entre para ver seus hábitos.';$('#lPass').autocomplete=n?'new-password':'current-password';$('#lPass').minLength=n?8:0;$('#lErr').hidden=true;document.querySelectorAll('#lMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m))}
-function showLogin(msg){user=null;ops=[];ver++;S={items:{},logs:{}};$('#app').innerHTML='';$('#ov').classList.remove('open');shell(false);$('#wait').hidden=true;$('#login').hidden=false;$('#lPass').value='';setLogin('login');if(msg){$('#lErr').textContent=msg;$('#lErr').hidden=false}}
-async function enter(u){user=u;offline=false;try{ops=JSON.parse(localStorage.getItem(qk())||'[]')}catch(e){ops=[]}$('#login').hidden=true;$('#wait').hidden=false;$('#wait').textContent='Carregando seus hábitos…';await load();if(!user)return;if(ops.length)throw new Error('Sem conexão com o servidor.');shell(true);render();adopt()}
-function fail(e){if(e.status===401)return showLogin('Sua sessão terminou. Entre de novo.');$('#login').hidden=true;$('#wait').hidden=false;$('#wait').innerHTML='Não consegui carregar seus dados.<div style="margin-top:14px"><button class="btn pri" id="again">Tentar de novo</button></div>';$('#again').onclick=boot}
+function showLogin(msg){endIntro();user=null;ops=[];ver++;S={items:{},logs:{}};$('#app').innerHTML='';$('#ov').classList.remove('open');shell(false);$('#wait').hidden=true;$('#login').hidden=false;$('#lPass').value='';setLogin('login');if(msg){$('#lErr').textContent=msg;$('#lErr').hidden=false}}
+async function enter(u,force){startIntro(force);user=u;offline=false;try{ops=JSON.parse(localStorage.getItem(qk())||'[]')}catch(e){ops=[]}$('#login').hidden=true;$('#wait').hidden=false;$('#wait').textContent='Carregando seus hábitos…';await load();if(!user)return;if(ops.length)throw new Error('Sem conexão com o servidor.');shell(true);render();adopt();if(intro){intro.open();intro=null}}
+function fail(e){endIntro();if(e.status===401)return showLogin('Sua sessão terminou. Entre de novo.');$('#login').hidden=true;$('#wait').hidden=false;$('#wait').innerHTML='Não consegui carregar seus dados.<div style="margin-top:14px"><button class="btn pri" id="again">Tentar de novo</button></div>';$('#again').onclick=boot}
 async function boot(){$('#wait').textContent='Carregando…';try{const j=await api('session');if(j.user)await enter(j.user);else showLogin()}catch(e){fail(e)}}
 $('#lMode').onclick=e=>{const b=e.target.closest('button');if(b)setLogin(b.dataset.v)};
-$('#login').onsubmit=async e=>{e.preventDefault();$('#lGo').disabled=true;$('#lErr').hidden=true;let j;try{j=await api('session',{action:lmode,email:$('#lEmail').value,password:$('#lPass').value})}catch(x){$('#lErr').textContent=x.status?x.message:'Sem conexão. Confira a internet e tente de novo.';$('#lErr').hidden=false}$('#lGo').disabled=false;if(!j)return;$('#lPass').value='';try{await enter(j.user)}catch(x){fail(x)}};
+$('#login').onsubmit=async e=>{e.preventDefault();$('#lGo').disabled=true;$('#lErr').hidden=true;let j;try{j=await api('session',{action:lmode,email:$('#lEmail').value,password:$('#lPass').value})}catch(x){$('#lErr').textContent=x.status?x.message:'Sem conexão. Confira a internet e tente de novo.';$('#lErr').hidden=false}$('#lGo').disabled=false;if(!j)return;$('#lPass').value='';try{document.activeElement.blur();await enter(j.user,true)}catch(x){fail(x)}};
 $('#sair').onclick=async()=>{await flush();if(user&&ops.length)return toast('Ainda há mudanças para salvar. Confira a conexão.');try{await api('session',{action:'logout'});showLogin()}catch(e){toast('Não consegui sair. Confira a conexão.')}};
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3200)}
 
