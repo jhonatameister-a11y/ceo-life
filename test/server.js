@@ -9,9 +9,9 @@ const routes = { '/api/session': session, '/api/data': data };
 export const server = http.createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   if (!routes[path]) {
-    const file = { '/': 'index.html', '/intro.js': 'intro.js' }[path];
+    const file = { '/': 'index.html', '/intro.js': 'intro.js', '/icon.svg': 'icon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png' }[path];
     if (!file) return res.writeHead(404).end();
-    res.setHeader('Content-Type', (file.endsWith('.js') ? 'text/javascript' : 'text/html') + '; charset=utf-8');
+    res.setHeader('Content-Type', { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', png: 'image/png' }[file.split('.').pop()]);
     return res.end(await readFile(new URL('../public/' + file, import.meta.url)));
   }
   let raw = '';

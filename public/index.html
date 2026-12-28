@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maestric Life</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Painel pessoal de disciplina: checklists de hábitos, metas e tarefas, com gráficos do que foi feito.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -23,7 +25,7 @@ button{cursor:pointer}
 .top{background:#0b0b0c;color:#fff;padding:14px max(4vw,16px) 0;padding-top:max(14px,env(safe-area-inset-top))}
 .brand{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .logo{font:800 28px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
-.logo i{width:14px;height:28px;background:#ef2b35;display:inline-block;transform:skew(-14deg)}
+.logo svg{height:30px;width:auto;flex:none}
 .sync{font-size:13px;color:#a7a7ae;display:flex;align-items:center;gap:6px}
 .sync b{width:8px;height:8px;border-radius:50%;background:#77777e}.sync.on b{background:#3ccf6e}.sync.loc b{background:#f0a020}
 nav.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
@@ -128,7 +130,7 @@ table.mx{border-collapse:collapse;width:100%;min-width:520px}
 </head>
 <body>
 <header class="top">
- <div class="brand"><div class="logo"><i></i>MAESTRIC LIFE</div><div class="who" id="who" hidden><div class="sync" id="sync"><b></b><span>Carregando…</span></div><button class="out" id="sair">Sair</button></div></div>
+ <div class="brand"><div class="logo"><svg viewBox="0 0 138 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6a5c"/><stop offset="1" stop-color="#e01822"/></linearGradient></defs><path fill="#fff" d="M25.5 0.0L51.5 0.0L26.5 100.0L0.5 100.0Z"/><path fill="#fff" d="M111.5 0.0L137.5 0.0L112.5 100.0L86.5 100.0Z"/><path fill="url(#g)" d="M55.5 0.0L68.5 44.0L58.0 86.0L45.0 42.0Z"/><path fill="url(#g)" d="M107.5 0.0L72.5 44.0L62.0 86.0L97.0 42.0Z"/></svg>MAESTRIC LIFE</div><div class="who" id="who" hidden><div class="sync" id="sync"><b></b><span>Carregando…</span></div><button class="out" id="sair">Sair</button></div></div>
  <nav class="tabs" id="tabs" hidden>
   <a href="#dia">Dia</a><a href="#semana">Semana</a><a href="#mes">Mês</a><a href="#ano">Ano</a><a href="#graficos">Gráficos</a><a href="#gerenciar">Hábitos</a>
  </nav>
